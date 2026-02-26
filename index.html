@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Восстановление в Узбекистане духовного и исторического наследия</title>
+  <link rel="shortcut icon" href="img/ico.png" type="images/png">
+  <style>
+    :root{
+      --bg:#0f1b2b;
+      --card:#13243a;
+      --text:#eaf0f8;
+      --muted:#b7c3d6;
+      --gold:#d4af37;
+      --shadow:0 8px 22px rgba(0,0,0,.35);
+      --line: rgba(212,175,55,.35);
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family:"Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      margin:0; padding:0;
+      background:url('./img/BG.png') no-repeat center/cover fixed;
+      background-color:var(--bg);
+      color:var(--text);
+    }
+    header{
+      background-color:var(--bg);
+      color:#fff;
+      padding:20px; text-align:center; margin-bottom:20px;
+      border-bottom:1px solid var(--line);
+    }
+    header img{ width:65px; margin-right:10px; vertical-align:middle; }
+    header h1{ display:inline-block; font-size:24px; margin:0; }
+
+    .container{
+      padding:20px; max-width:900px; margin:0 auto;
+      background:var(--card); border-radius:10px; box-shadow:var(--shadow);
+      animation:slideIn 1s ease-in-out;
+      border:1px solid rgba(255,255,255,.06);
+      backdrop-filter: blur(6px);
+    }
+    p{ font-size:18px; color:var(--text); }
+    h2{ color:#fff; margin-top:20px; font-size:25px; position:relative; }
+    h2::after{
+      content:""; display:block; height:3px; width:84px; margin-top:8px;
+      background:linear-gradient(90deg, transparent, var(--gold), transparent);
+      border-radius:999px;
+    }
+
+    .image-container{ text-align:center; margin:20px 0; }
+    .image-container img{
+      max-width:100%; height:auto; border-radius:10px;
+      transition:transform .3s ease, box-shadow .3s ease;
+      box-shadow:0 6px 16px rgba(0,0,0,.35);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .image-container img:hover{ transform:scale(1.04); box-shadow:0 14px 28px rgba(0,0,0,.45); }
+    .caption{ margin-top:10px; font-size:14px; color:var(--muted); }
+
+    .fade-in{ animation:fadeIn 2s ease-in-out; }
+    @keyframes fadeIn{ from{opacity:0} to{opacity:1} }
+    @keyframes slideIn{ from{ transform:translateY(50px); opacity:0 } to{ transform:translateY(0); opacity:1 } }
+
+    /* ===== Выделение целого предложения (hover-подсказка) ===== */
+    .mark{
+      position:relative;
+      display:inline;
+      padding:0 .2em;
+      border-radius:8px;
+      cursor:help;
+      background:rgba(212,175,55,.08);
+      box-shadow: inset 0 0 0 1px rgba(212,175,55,.22);
+      transition:filter .15s ease, background .15s ease, box-shadow .15s ease;
+    }
+    .mark:hover{
+      filter:brightness(1.08);
+      background:rgba(212,175,55,.12);
+      box-shadow: inset 0 0 0 1px rgba(212,175,55,.35);
+    }
+
+    /* ===== Callout ===== */
+    .callout{
+      margin-top:14px;
+      border:1px solid rgba(212,175,55,.35);
+      background:rgba(212,175,55,.07);
+      border-radius:12px;
+      padding:12px 12px;
+      box-shadow:0 10px 26px rgba(0,0,0,.18);
+      color:rgba(234,240,248,.95);
+    }
+    .callout strong{ color:#fff; }
+    .callout ul{ margin:8px 0 0 18px; }
+    .callout li{ margin:6px 0; }
+
+    /* Popover */
+    .term-popover{
+      position:fixed;
+      z-index:9999;
+      width:min(380px, calc(100vw - 28px));
+      background:rgba(10,18,30,.92);
+      border:1px solid rgba(212,175,55,.45);
+      box-shadow:0 18px 50px rgba(0,0,0,.55);
+      border-radius:12px;
+      padding:12px 12px 10px;
+      backdrop-filter: blur(10px);
+      display:none;
+      transform: translateY(6px);
+      opacity:0;
+      transition:opacity .14s ease, transform .14s ease;
+    }
+    .term-popover.show{
+      display:block;
+      opacity:1;
+      transform: translateY(0);
+    }
+    .term-popover .t-title{
+      font-weight:800;
+      color:#fff;
+      font-size:15px;
+      margin:0 0 6px 0;
+      letter-spacing:.2px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .term-popover .t-badge{
+      font-size:12px;
+      color:var(--gold);
+      border:1px solid rgba(212,175,55,.35);
+      padding:2px 8px;
+      border-radius:999px;
+      background:rgba(212,175,55,.08);
+      white-space:nowrap;
+    }
+    .term-popover .t-desc{
+      margin:0;
+      font-size:14px;
+      line-height:1.35;
+      color:rgba(234,240,248,.92);
+    }
+    .term-popover .t-hint{
+      margin-top:8px;
+      font-size:12px;
+      color:rgba(183,195,214,.9);
+      border-top:1px solid rgba(255,255,255,.08);
+      padding-top:8px;
+    }
+
+    /* ===== Мини-таймлайн ===== */
+    .mini-timeline{
+      margin-top:16px;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      padding:14px;
+      background:rgba(15,27,43,.35);
+      box-shadow:0 10px 26px rgba(0,0,0,.25);
+    }
+    .mini-timeline .tl-row{
+      display:grid;
+      grid-template-columns: 110px 14px 1fr;
+      gap:12px;
+      align-items:start;
+      padding:8px 0;
+    }
+    .mini-timeline .tl-row + .tl-row{
+      border-top:1px solid rgba(255,255,255,.06);
+    }
+    .mini-timeline .tl-year{
+      font-weight:800;
+      color:#fff;
+      font-size:14px;
+      letter-spacing:.3px;
+      opacity:.95;
+    }
+    .mini-timeline .tl-dot{
+      width:10px; height:10px;
+      border-radius:999px;
+      margin-top:3px;
+      background:var(--gold);
+      box-shadow:0 0 0 4px rgba(212,175,55,.14);
+      position:relative;
+    }
+    .mini-timeline .tl-dot::after{
+      content:"";
+      position:absolute;
+      left:50%;
+      top:12px;
+      transform:translateX(-50%);
+      width:2px;
+      height:calc(100% + 12px);
+      background:linear-gradient(to bottom, rgba(212,175,55,.55), rgba(212,175,55,0));
+      opacity:.7;
+    }
+    .mini-timeline .tl-row:last-child .tl-dot::after{ display:none; }
+    .mini-timeline .tl-text{
+      color:rgba(234,240,248,.92);
+      font-size:14px;
+      line-height:1.35;
+    }
+    .mini-timeline .tl-text strong{ color:#fff; }
+    .mini-timeline .tl-note{
+      margin-top:10px;
+      font-size:12px;
+      color:rgba(183,195,214,.9);
+      border-top:1px solid rgba(255,255,255,.08);
+      padding-top:10px;
+    }
+
+    /* ===== Таблица ===== */
+    .table-wrap{
+      margin-top:14px;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      overflow:hidden;
+      background:rgba(15,27,43,.28);
+      box-shadow:0 10px 26px rgba(0,0,0,.22);
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:14px;
+    }
+    thead th{
+      text-align:left;
+      padding:12px 12px;
+      background:rgba(212,175,55,.10);
+      border-bottom:1px solid rgba(255,255,255,.08);
+      color:#fff;
+      font-weight:800;
+    }
+    tbody td{
+      padding:10px 12px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      color:rgba(234,240,248,.92);
+      vertical-align:top;
+    }
+    tbody tr:last-child td{ border-bottom:none; }
+    .td-muted{ color:rgba(183,195,214,.95); }
+
+    /* ===== Термины ===== */
+    .terms{
+      margin-top:14px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    .term-card{
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      padding:12px;
+      background:rgba(15,27,43,.28);
+      box-shadow:0 10px 26px rgba(0,0,0,.20);
+    }
+    .term-card h3{
+      margin:0 0 6px 0;
+      font-size:15px;
+      color:#fff;
+    }
+    .term-card p{
+      margin:0;
+      font-size:14px;
+      color:rgba(234,240,248,.92);
+      line-height:1.35;
+    }
+
+    footer{
+      position:relative;
+      padding:14px 14px;
+      background-color:var(--bg);
+      color:#fff;
+      margin-top:20px;
+      border-top:1px solid var(--line);
+    }
+    .footer-inner{
+      max-width:900px;
+      margin:0 auto;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:12px;
+    }
+    .footer-text{
+      text-align:center;
+      font-size:14px;
+      color:rgba(234,240,248,.92);
+    }
+
+    @media (max-width: 740px){
+      p{ font-size:17px; }
+      .mini-timeline .tl-row{ grid-template-columns: 96px 14px 1fr; }
+      .terms{ grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="./img/LOGO.png" alt="Логотип" title="Логотип">
+    <h1>7.2. Восстановление в Узбекистане духовного и исторического наследия</h1>
+  </header>
+
+  <div class="container">
+
+    <section>
+      <h2>Восстановление исторической памяти</h2>
+
+      <p>
+        Узбекистан как суверенное государство не сможет всесторонне укрепить свою независимость без духовного обновления
+        в сфере социально-политической жизни. Поэтому руководство страны с первых шагов независимости приняло меры
+        по восстановлению исторической памяти и уважения к наследию предков.
+      </p>
+
+      <p>
+        <span class="mark" data-title="1991 год: Навои" data-desc="В 1991 году широко отмечено 550-летие со дня рождения Алишера Навои. Учреждена Государственная премия имени Алишера Навои; его имя присвоено Институту литературы и Национальному парку в Ташкенте.">
+          В 1991 году было широко отмечено 550-летие со дня рождения Алишера Навои.
+        </span>
+        Учреждена Государственная премия имени Алишера Навои. Имя поэта было присвоено Институту литературы.
+      </p>
+
+      <p>
+        Центральный парк культуры и отдыха имени Ленинского комсомола (где установлен памятник гениальному предку)
+        был переименован в Национальный парк Узбекистана имени Алишера Навои и стал местом паломничества.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K1.png" alt="Восстановление исторической памяти" title="Восстановление исторической памяти">
+        <div class="caption">Юбилеи великих предков → укрепление исторической памяти и национальной гордости</div>
+      </div>
+
+      <p>
+        <span class="mark" data-title="1994 год: Улугбек" data-desc="В 1994 году в стране был объявлен год Улугбека и широко отмечено его 600-летие, в том числе на международной площадке — в штаб-квартире ЮНЕСКО в Париже.">
+          Постановлением правительства 1994 год был объявлен в нашей стране годом Улугбека, и широко отмечено его 600-летие.
+        </span>
+        Это показало, что наследие великих предков воспринимается как общечеловеческая ценность.
+      </p>
+
+      <p>
+        <span class="mark" data-title="1996 год: Амир Темур" data-desc="В 1996 году (Указом Президента) год объявлен годом Амира Темура. «Уложения Темура» изданы на нескольких языках; восстановлены историко-культурные объекты, рукописи возвращены в научный оборот; создан Государственный музей истории Темуридов в Ташкенте.">
+          В 1996 году широкомасштабно отмечалось 660-летие со дня рождения Амира Темура.
+        </span>
+        Были изданы «Уложения Темура» на нескольких языках, восстановлены культурные объекты и введены в научное обращение рукописи.
+      </p>
+
+      <div class="callout">
+        <strong>Запомните!</strong>
+        <ul>
+          <li><span class="mark" data-title="Памятники Амиру Темуру" data-desc="По тексту учебного материала: в 1993 году в Ташкенте, а в 1996 году в Самарканде и Шахрисабзе установлены памятники Амиру Темуру.">В 1993 году в Ташкенте, 1996 году в Самарканде и Шахрисабзе установлены памятники Амира Темура.</span></li>
+          <li><span class="mark" data-title="Орден «Амир Темур»" data-desc="В том же 1996 году города Самарканд и Шахрисабз награждены орденом «Амир Темур».">В 1996 году Самарканд и Шахрисабз награждены орденом «Амир Темур».</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Юбилеи учёных и богословов</h2>
+
+      <p>
+        За годы независимости были широко отмечены юбилеи выдающихся богословов и учёных:
+        1225-летие имама аль-Бухари, 1200-летие имама ат-Термези, 920-летие Махмуда аз-Замахшари,
+        850-летие Нажмиддина Кубро, 675-летие Бахоуддина Накшбанда, 600-летие Хаджи Ахрора Вали и других.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K2.png" alt="Юбилеи богословов и учёных" title="Юбилеи богословов и учёных">
+        <div class="caption">Юбилеи учёных и богословов → духовная преемственность и уважение к знаниям</div>
+      </div>
+
+      <p>
+        В соответствии со специальными указами правительства отмечались и юбилеи деятелей культуры:
+        в декабре 1999 года в Хорезме — 190-летие со дня рождения Мухамада Ризо Огахи,
+        в Нукусе — 175-летие Аджинияза, в октябре 1998 года в Фергане — 1200-летие Ахмада аль-Фергани.
+      </p>
+    </section>
+
+    <section>
+      <h2>Вечна человеческая память: увековечивание современников</h2>
+
+      <p>
+        Благодаря вниманию руководства страны продолжилась традиция воздавать должное памяти людей,
+        многое сделавших для процветания родной земли. В 2017–2018 годах были предприняты масштабные усилия
+        по увековечиванию памяти выдающихся личностей.
+      </p>
+
+      <p>
+        <span class="mark" data-title="2017: Шараф Рашидов" data-desc="На основании Указа Президента от 27 марта 2017 года было отмечено 100-летие Шарафа Рашидова; 6 ноября 2017 года в Джизаке прошли торжества с участием Президента.">
+          В 2017 году было широко отмечено 100-летие со дня рождения государственного деятеля и писателя Шарафа Рашидова.
+        </span>
+        Его доброе имя было оправдано, а память стала частью общественного признания.
+      </p>
+
+      <p>
+        <span class="mark" data-title="2016: имя Ш. Рашидова" data-desc="По тексту материала: в 2016 году по инициативе Президента Ш.М. Мирзиёева Джизакскому району присвоено имя Шарафа Рашидова.">
+          В 2016 году Джизакскому району было присвоено имя Шарафа Рашидова.
+        </span>
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K3.png" alt="Мемориалы и памятники" title="Мемориалы и памятники">
+        <div class="caption">Память о современниках → мемориалы, памятники, творческие школы и центры</div>
+      </div>
+
+      <p>
+        <span class="mark" data-title="Память И.А. Каримова" data-desc="Согласно Указу от 25 января 2017 года: памятники И.А. Каримову установлены в Ташкенте, Самарканде и Карши; в 2018 году в Самарканде возведён мемориальный комплекс на месте погребения.">
+          В соответствии с Указом от 25 января 2017 года были увековечены память и заслуги Ислама Абдуганиевича Каримова.
+        </span>
+        Памятники установлены в Ташкенте, Самарканде и Карши; в 2018 году в Самарканде возведён мемориальный комплекс.
+      </p>
+
+      <div class="callout">
+        <strong>Также увековечивалась память</strong> (по материалу): Исхакжана Ибрата (Наманган), Камильджана Отаниязова (Хорезм),
+        Ибрайима Юсупова (Каракалпакстан), Эркина Вахидова (Фергана), Абдуллы Арипова (Кашкадарья),
+        Мухаммада Юсуфа (Андижан) — создавались центры и творческие школы, носящие их имена.
+      </div>
+    </section>
+
+    <section>
+      <h2>Восстановление национальных обычаев, ценностей и традиций</h2>
+
+      <p>
+        Образ жизни и духовность народа формируют его древние обряды, праздники и обычаи.
+        В годы независимости вопрос восстановления национально-духовных ценностей был поставлен на повестку дня.
+      </p>
+
+      <p>
+        <span class="mark" data-title="Навруз" data-desc="Начиная с 1991 года по Указу Президента Навруз отмечается 21 марта как общенародный праздник.">
+          Возвращение праздника «Навруз» стало большим событием: с 1991 года он отмечается 21 марта как общенародный праздник.
+        </span>
+        Это было воспринято населением с радостью и воодушевлением.
+      </p>
+
+      <div class="table-wrap" aria-label="Официальные дни памяти в Узбекистане">
+        <table>
+          <thead>
+            <tr>
+              <th>Дата</th>
+              <th>Название</th>
+              <th>С какого года (по материалу)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>9 мая</td>
+              <td>День памяти и почестей</td>
+              <td class="td-muted">С 1999 года</td>
+            </tr>
+            <tr>
+              <td>31 августа</td>
+              <td>День памяти жертв репрессий</td>
+              <td class="td-muted">С 2001 года</td>
+            </tr>
+            <tr>
+              <td>2 сентября</td>
+              <td>День памяти первого Президента Республики Узбекистан И.А. Каримова</td>
+              <td class="td-muted">С 2017 года</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="callout">
+        <strong>Запомните!</strong>
+        <span class="mark" data-title="ЮНЕСКО: узбекский плов" data-desc="По материалу: в 2016 году узбекский плов включён в список нематериального культурного наследия ЮНЕСКО.">
+          В 2016 году узбекский плов был включён в список нематериального культурного наследия ЮНЕСКО.
+        </span>
+      </p>
+    </section>
+
+    <section>
+      <h2>Религиозное возрождение: хадж, праздники, издания</h2>
+
+      <p>
+        <span class="mark" data-title="1990: хадж" data-desc="По материалу: 2 июня 1990 года был подписан Указ «О совершении хаджа мусульман в Саудовскую Аравию»; государство предприняло меры по рациональному использованию духовного потенциала ислама.">
+          Был подписан Указ «О совершении хаджа мусульман в Саудовскую Аравию» (2 июня 1990 года).
+        </span>
+        Это стало важным шагом в расширении духовных возможностей общества.
+      </p>
+
+      <p>
+        <span class="mark" data-title="1992: праздники" data-desc="По Указу от 27 марта 1992 года «Об объявлении Руза хайита выходным днём» Курбан и Рамазан хайиты стали праздничными и выходными днями.">
+          По Указу от 27 марта 1992 года Курбан и Рамазан хайиты стали праздничными и выходными днями.
+        </span>
+        Появились и новые религиозно-нравственные издания и литература.
+      </p>
+
+      <p>
+        Коран переиздавался восемь раз общим тиражом около миллиона экземпляров.
+        В 1992 году Коран был переведён на узбекский язык Алоуддином Мансуром и издан общим тиражом 300 тысяч экземпляров.
+        В 2004 году в Ташкентском исламском университете шейхом Абдулазизом Мансуром был подготовлен перевод Корана с комментариями.
+      </p>
+
+      <div class="table-wrap" aria-label="Данные о паломничестве (по материалу)">
+        <table>
+          <thead>
+            <tr>
+              <th>Период</th>
+              <th>Факт</th>
+              <th>Смысл</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Советское время</td>
+              <td class="td-muted">Хадж могли совершить лишь 3–4 гражданина</td>
+              <td>Жёсткие ограничения религиозной практики</td>
+            </tr>
+            <tr>
+              <td>К 2016 году</td>
+              <td class="td-muted">Ежегодно более 5000 земляков возвращались хаджи</td>
+              <td>Расширение возможностей паломничества</td>
+            </tr>
+            <tr>
+              <td>С 2017 года</td>
+              <td class="td-muted">Квота увеличена с 5200 до 7200 человек</td>
+              <td>Ответ на рост населения и числа желающих</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="image-container fade-in">
+        <img src="./img/K4.png" alt="Духовное возрождение" title="Духовное возрождение">
+        <div class="caption">Духовное возрождение → праздники, издания, паломничество, культурная преемственность</div>
+      </div>
+
+      <p>
+        В качестве подтверждения последовательности работы по духовному возрождению приводились постановления Кабинета Министров:
+        «О праздновании 1130-летия имама Абу Мансура аль-Мотуриди», «О праздновании 910-летия со дня рождения по хиджре Бурхануддина аль-Маргинони»,
+        а также широкое празднование 900-летнего юбилея Абдулхалика Гиждувани (2003 год).
+      </p>
+    </section>
+
+    <section>
+      <h2>Юбилеи городов и культурных центров</h2>
+
+      <p>
+        В материале выделены важные юбилеи городов и историко-культурных центров (прочитайте и запомните логику: «год → юбилей → значение»).
+      </p>
+
+      <div class="table-wrap" aria-label="Юбилеи городов (по материалу)">
+        <table>
+          <thead>
+            <tr>
+              <th>Год</th>
+              <th>Событие</th>
+              <th>Что подчёркивает</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1997</td>
+              <td class="td-muted">2500-летие Хивы и Бухары</td>
+              <td>Древность городов и мировой культурный вес</td>
+            </tr>
+            <tr>
+              <td>2002</td>
+              <td class="td-muted">2500-летие Термеза</td>
+              <td>Историческая преемственность региона</td>
+            </tr>
+            <tr>
+              <td>2002</td>
+              <td class="td-muted">2700-летие Шахрисабза</td>
+              <td>Роль города в истории государства</td>
+            </tr>
+            <tr>
+              <td>2003</td>
+              <td class="td-muted">70-летие Нукуса; вручён орден «Дустлик»</td>
+              <td>Современная история и межнациональная гармония</td>
+            </tr>
+            <tr>
+              <td>2006</td>
+              <td class="td-muted">2700-летие Карши</td>
+              <td>Историческое значение городов Кашкадарьи</td>
+            </tr>
+            <tr>
+              <td>2006</td>
+              <td class="td-muted">1000 лет Хорезмской академии Мамуна</td>
+              <td>Традиции науки и образования</td>
+            </tr>
+            <tr>
+              <td>2007</td>
+              <td class="td-muted">2750-летие Самарканда</td>
+              <td>Мировой центр культуры и цивилизации</td>
+            </tr>
+            <tr>
+              <td>2007</td>
+              <td class="td-muted">2000-летие Маргилана</td>
+              <td>История ремёсел и торговли</td>
+            </tr>
+            <tr>
+              <td>2009</td>
+              <td class="td-muted">2200-летие Ташкента</td>
+              <td>Столица как исторический мегаполис</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Система духовности и просветительства</h2>
+
+      <p>
+        В 1994 году в соответствии с постановлением Президента был организован общественный Центр
+        «Духовности и просветительства», сыгравший важную роль в улучшении духовной жизни страны.
+      </p>
+
+      <p>
+        <span class="mark" data-title="2006 год: два центра" data-desc="По постановлению от 25 августа 2006 года в составе Республиканского Совета по духовности и просветительству были организованы два центра: Республиканский центр пропаганды духовности и Научно-практический центр национальной идеи и идеологии.">
+          Постановлением от 25 августа 2006 года были организованы два центра в системе духовно-просветительской работы.
+        </span>
+      </p>
+
+      <p>
+        <span class="mark" data-title="2017 год: реорганизация" data-desc="По постановлению от 28 июля 2017 года повышалась эффективность духовно-просветительской деятельности; два центра были объединены, и на этой базе вновь организован Республиканский центр духовности и просветительства. Председателем Центра намечено назначить Президента Республики Узбекистан.">
+          Постановлением от 28 июля 2017 года сфера духовно-просветительской деятельности была поднята на качественно новый уровень.
+        </span>
+        Были проведены объединение структур и обновление системы — с учётом современных вызовов и угроз.
+      </p>
+    </section>
+
+    <section>
+      <h2>Пояснение терминов</h2>
+      <div class="terms" aria-label="Термины по теме">
+        <div class="term-card">
+          <h3>Историческая память</h3>
+          <p>Осознание обществом своего прошлого через уважение к предкам, памятникам, датам, именам и культурному наследию.</p>
+        </div>
+        <div class="term-card">
+          <h3>ЮНЕСКО</h3>
+          <p>Международная организация ООН по вопросам образования, науки и культуры; поддерживает охрану наследия.</p>
+        </div>
+        <div class="term-card">
+          <h3>Нематериальное наследие</h3>
+          <p>Традиции, обряды, праздники, навыки и элементы культуры (например, национальная кухня), которые сохраняются и передаются.</p>
+        </div>
+        <div class="term-card">
+          <h3>Хадж и умра</h3>
+          <p>Паломничества в Мекку (хадж — обязательное при возможности; умра — малое паломничество).</p>
+        </div>
+        <div class="term-card">
+          <h3>Мемориальный комплекс</h3>
+          <p>Архитектурный и культурный объект, созданный для увековечения памяти личности или события.</p>
+        </div>
+        <div class="term-card">
+          <h3>Духовно-просветительская деятельность</h3>
+          <p>Система мер по укреплению ценностей, культуры, воспитания и общественного просвещения.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Таймлайн</h2>
+
+      <div class="mini-timeline" aria-label="Мини-таймлайн ключевых дат по теме">
+        <div class="tl-row">
+          <div class="tl-year">2 июня 1990</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Хадж:</strong> Указ «О совершении хаджа мусульман в Саудовскую Аравию».</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">1991</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Навои и Навруз:</strong> 550-летие Алишера Навои; Навруз отмечается 21 марта как общенародный праздник.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">1994</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Улугбек:</strong> год Улугбека и празднование 600-летия (в т.ч. на площадке ЮНЕСКО в Париже).</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">1996</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Амир Темур:</strong> год Амира Темура; издание «Уложений Темура»; создание музея истории Темуридов; памятники и орден «Амир Темур» (Самарканд/Шахрисабз).</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">1997–2009</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Юбилеи городов:</strong> Хива/Бухара (2500), Термез (2500), Шахрисабз (2700), Самарканд (2750), Ташкент (2200) и др.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">1999 / 2001 / 2017</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Дни памяти:</strong> 9 мая; 31 августа; 2 сентября (память И.А. Каримова).</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">2016</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>ЮНЕСКО:</strong> узбекский плов включён в список нематериального наследия.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">2017–2018</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Память и институты:</strong> мероприятия по увековечиванию памяти деятелей; увеличение квоты хаджа (с 5200 до 7200); постановление 28 июля 2017 года о повышении эффективности духовно-просветительской деятельности; мемориальный комплекс И.А. Каримова (2018).</div>
+        </div>
+
+        <div class="tl-note">
+          Подсказка: выделенные <strong>золотые</strong> предложения — «готовые ответы» для устного опроса и тестов. (P.S Кстати тут можно подсмотреть верные факты для проектной работы,👆)
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Popover -->
+  <div class="term-popover" id="termPopover" role="dialog" aria-hidden="true">
+    <div class="t-title">
+      <span id="tpTitle">Важно</span>
+      <span class="t-badge" id="tpBadge">Ключевой факт</span>
+    </div>
+    <p class="t-desc" id="tpDesc"></p>
+    <div class="t-hint" id="tpHint">Наведи на выделенное предложение — появится подсказка. На телефоне: тап.</div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-text">
+        &copy; 2026 Leader IT · История Узбекистана · Духовное и историческое наследие (1990–2018)
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function(){
+      const pop = document.getElementById('termPopover');
+      const tpTitle = document.getElementById('tpTitle');
+      const tpDesc  = document.getElementById('tpDesc');
+      const tpBadge = document.getElementById('tpBadge');
+
+      const DEFAULT_DESC = "Это ключевой факт: запомните формулировку и (если есть) дату — они часто используются в проверочных работах.";
+
+      let hideTimer = null;
+      let lockedByTap = false;
+
+      function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+      function placePopoverNear(el){
+        const r = el.getBoundingClientRect();
+        const pad = 10;
+        const desiredX = r.left + Math.min(r.width, 120) + 10;
+        const desiredY = r.top + r.height + 10;
+        pop.style.left = clamp(desiredX, pad, window.innerWidth - pop.offsetWidth - pad) + 'px';
+        pop.style.top  = clamp(desiredY, pad, window.innerHeight - pop.offsetHeight - pad) + 'px';
+      }
+
+      function showFor(el){
+        if (!el) return;
+        tpTitle.textContent = el.getAttribute('data-title') || "Важно";
+        tpBadge.textContent = "Ключевой факт";
+        tpDesc.textContent  = el.getAttribute('data-desc') || DEFAULT_DESC;
+        pop.style.display = 'block';
+        placePopoverNear(el);
+        pop.classList.add('show');
+        pop.setAttribute('aria-hidden', 'false');
+      }
+
+      function hide(){
+        pop.classList.remove('show');
+        pop.setAttribute('aria-hidden', 'true');
+        setTimeout(() => {
+          if (!pop.classList.contains('show')) pop.style.display = 'none';
+        }, 140);
+      }
+
+      function scheduleHide(){
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => {
+          if (!lockedByTap) hide();
+        }, 120);
+      }
+
+      document.querySelectorAll('.mark').forEach(el => {
+        el.addEventListener('mouseenter', () => {
+          lockedByTap = false;
+          clearTimeout(hideTimer);
+          showFor(el);
+        });
+        el.addEventListener('mouseleave', () => scheduleHide());
+      });
+
+      pop.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+      pop.addEventListener('mouseleave', () => scheduleHide());
+
+      document.addEventListener('touchstart', (e) => {
+        const t = e.target.closest && e.target.closest('.mark');
+        if (t){
+          if (pop.classList.contains('show')) {
+            lockedByTap = false;
+            hide();
+          } else {
+            lockedByTap = true;
+            showFor(t);
+          }
+        } else {
+          lockedByTap = false;
+          hide();
+        }
+      }, {passive:true});
+
+      window.addEventListener('scroll', () => { lockedByTap = false; hide(); }, {passive:true});
+      window.addEventListener('resize', () => { lockedByTap = false; hide(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape'){ lockedByTap = false; hide(); }
+      });
+    })();
+  </script>
+</body>
+</html>
